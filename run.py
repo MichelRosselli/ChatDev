@@ -1,5 +1,5 @@
 # =========== Copyright 2023 @ CAMEL-AI.org. All Rights Reserved. ===========
-# Licensed under the Apache License, Version 2.0 (the “License”);
+# Licensed under the Apache License, Version 2.0 (the License);
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
@@ -15,6 +15,51 @@ import argparse
 import logging
 import os
 import sys
+
+
+def load_env_file():
+    """Load variables from .env file into environment variables"""
+    env_file_path = ".env"
+
+    if os.path.exists(env_file_path):
+        print(f"File '{env_file_path}' found. Loading environment variables...")
+        try:
+            with open(env_file_path, 'r') as f:
+                for line in f:
+                    # Remove only newline/carriage return characters from the end of the line
+                    line = line.rstrip('\n\r')
+
+                    # Skip empty lines or full-line comments
+                    if not line or line.startswith('#'):
+                        continue
+
+                    # Remove inline comments (e.g., VARIABLE=value # This is a comment)
+                    if '#' in line:
+                        line = line.split('#', 1)[0].strip()
+
+                    if '=' in line:
+                        key, value = line.split('=', 1)
+
+                        # --- NEW LOGIC TO STRIP QUOTES ---
+                        # Check if the value is enclosed in quotes and strip them
+                        if (value.startswith('"') and value.endswith('"')) or \
+                                (value.startswith("'") and value.endswith("'")):
+                            value = value[1:-1]  # Remove the first and last character (the quotes)
+                        # --- END NEW LOGIC ---
+
+                        os.environ[key] = value
+                        print(f"  - Loaded variable: {key}={value}")
+                    else:
+                        print(f"  - Warning: Invalid line in .env file (no '=' found): {line}")
+            print("Environment variables loading complete.")
+        except Exception as e:
+            print(f"Error loading .env file: {e}")
+    else:
+        print(f"File '{env_file_path}' not found. No environment variables added from .env.")
+
+
+# First thing: check and load .env file
+load_env_file()
 
 from camel.typing import ModelType
 
